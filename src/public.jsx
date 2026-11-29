@@ -82,26 +82,30 @@ export function Home() {
       <section className="intro">
         <div className="wrap intro-grid">
           <div className="intro-text">
-            <p className="eyeline">
-              <i
-                className="eyeline-rule"
-                aria-label="Accent line"
-                aria-hidden="true"
-              />
-              Sabarimala pilgrim services
-            </p>
-            <h1>
-              Pilgrim care at
-              <br />
-              Azhudha River
-            </h1>
-            <p>
-              Free meals, drinking water, and assistance for pilgrims travelling
-              the Sabarimala route in Kerala.
-            </p>
-            <Link className="btn" to="/services">
-              Explore our services <ArrowRight size={16} />
-            </Link>
+            <div className="intro-headline">
+              <p className="eyeline">
+                <i
+                  className="eyeline-rule"
+                  aria-label="Accent line"
+                  aria-hidden="true"
+                />
+                Sabarimala pilgrim services
+              </p>
+              <h1>
+                Pilgrim care at
+                <br />
+                Shabari Malai
+              </h1>
+            </div>
+            <div className="intro-summary">
+              <p>
+                Free meals, drinking water, and assistance for pilgrims travelling
+                the Sabarimala route in Kerala.
+              </p>
+              <Link className="btn" to="/services">
+                Explore our services <ArrowRight size={16} />
+              </Link>
+            </div>
           </div>
           <figure className="lead-photo">
             <img
@@ -110,7 +114,7 @@ export function Home() {
               alt="Volunteers serving food to pilgrims at the camp"
             />
             <figcaption>
-              <MapPin size={14} /> Azhudha River seva camp, Kerala
+              <MapPin size={14} /> HYDERABAD
             </figcaption>
           </figure>
         </div>
