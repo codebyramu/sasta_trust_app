@@ -255,9 +255,25 @@ export function LayerList({ elements, inspect }) {
           Select all
         </button>
         {elements.selectedRows.length > 0 && (
-          <button type="button" onClick={() => elements.deselect?.()}>
-            Deselect ({elements.selectedRows.length})
-          </button>
+          <>
+            <button
+              type="button"
+              title="Bring to front of all elements (Ctrl+Shift+])"
+              onClick={() => elements.bringToFront?.()}
+            >
+              To front
+            </button>
+            <button
+              type="button"
+              title="Send behind all elements (Ctrl+Shift+[)"
+              onClick={() => elements.sendToBack?.()}
+            >
+              To back
+            </button>
+            <button type="button" onClick={() => elements.deselect?.()}>
+              Deselect ({elements.selectedRows.length})
+            </button>
+          </>
         )}
       </div>
       <p className="theme-hint">

@@ -97,22 +97,300 @@ const savedThemesKey = 'sasta-saved-themes-v1';
 const activeThemeKey = 'sasta-active-theme-v1';
 const hex = /^#[0-9a-f]{6}$/i;
 
+export const FACTORY_THEMES = {
+  default: {
+    id: 'default',
+    name: 'Classic Warm',
+    category: 'standard',
+    builtin: true,
+    palette: {
+      ...defaults,
+      base: '#190003',
+      background: '#f4f2f1',
+      border: '#dfd5d3',
+      radius: 10,
+      thickness: 1,
+      shadow: 'none',
+      font: 'classic',
+      size: 100,
+      spacing: 100,
+      width: 1312,
+    },
+    entries: [],
+  },
+  trust_blue: {
+    id: 'trust_blue',
+    name: 'Trust Blue',
+    category: 'standard',
+    builtin: true,
+    palette: {
+      base: '#07162c',
+      background: '#f4f8fd',
+      border: '#d4af37',
+      radius: 10,
+      thickness: 1,
+      shadow: 'soft',
+      font: 'classic',
+      size: 100,
+      spacing: 100,
+      width: 1312,
+    },
+    entries: [],
+  },
+  sastra_red: {
+    id: 'sastra_red',
+    name: 'Sastra Red',
+    category: 'standard',
+    builtin: true,
+    palette: {
+      base: '#e31e24',
+      background: '#ffffff',
+      border: '#e2e8f0',
+      radius: 6,
+      thickness: 1,
+      shadow: 'soft',
+      font: 'clean',
+      size: 100,
+      spacing: 100,
+      width: 1312,
+    },
+    entries: [],
+  },
+  sasta_brown: {
+    id: 'sasta_brown',
+    name: 'Sasta Brown',
+    category: 'standard',
+    builtin: true,
+    palette: {
+      base: '#885129',
+      background: '#f8f8fa',
+      border: '#ded7d0',
+      radius: 6,
+      thickness: 1,
+      shadow: 'soft',
+      font: 'classic',
+      size: 100,
+      spacing: 100,
+      width: 1312,
+    },
+    entries: [],
+  },
+  temple_brown: {
+    id: 'temple_brown',
+    name: 'Sandalwood Brown',
+    category: 'standard',
+    builtin: true,
+    palette: {
+      base: '#4a2810',
+      background: '#faf5ee',
+      border: '#dfcbaf',
+      radius: 8,
+      thickness: 1,
+      shadow: 'soft',
+      font: 'traditional',
+      size: 100,
+      spacing: 100,
+      width: 1312,
+    },
+    entries: [],
+  },
+  divine_gold: {
+    id: 'divine_gold',
+    name: 'Kalyana Gold',
+    category: 'standard',
+    builtin: true,
+    palette: {
+      base: '#8c6204',
+      background: '#fdfaf2',
+      border: '#e6c97a',
+      radius: 10,
+      thickness: 1,
+      shadow: 'soft',
+      font: 'classic',
+      size: 100,
+      spacing: 100,
+      width: 1312,
+    },
+    entries: [],
+  },
+  monochrome: {
+    id: 'monochrome',
+    name: 'Slate Noir',
+    category: 'standard',
+    builtin: true,
+    palette: {
+      base: '#111827',
+      background: '#f9fafb',
+      border: '#d1d5db',
+      radius: 4,
+      thickness: 1,
+      shadow: 'none',
+      font: 'clean',
+      size: 100,
+      spacing: 100,
+      width: 1312,
+    },
+    entries: [],
+  },
+  bright_saffron: {
+    id: 'bright_saffron',
+    name: 'Festive Saffron',
+    category: 'standard',
+    builtin: true,
+    palette: {
+      base: '#d95804',
+      background: '#fffbf5',
+      border: '#fed7aa',
+      radius: 10,
+      thickness: 1,
+      shadow: 'soft',
+      font: 'classic',
+      size: 100,
+      spacing: 100,
+      width: 1312,
+    },
+    entries: [],
+  },
+  forest_ayurveda: {
+    id: 'forest_ayurveda',
+    name: 'Sabarimala Forest',
+    category: 'standard',
+    builtin: true,
+    palette: {
+      base: '#154228',
+      background: '#f3f8f5',
+      border: '#bad8c5',
+      radius: 8,
+      thickness: 1,
+      shadow: 'soft',
+      font: 'traditional',
+      size: 100,
+      spacing: 100,
+      width: 1312,
+    },
+    entries: [],
+  },
+  ganga_cyan: {
+    id: 'ganga_cyan',
+    name: 'Sacred Waters',
+    category: 'standard',
+    builtin: true,
+    palette: {
+      base: '#0c4a60',
+      background: '#f0f8fa',
+      border: '#b3dbe6',
+      radius: 8,
+      thickness: 1,
+      shadow: 'soft',
+      font: 'clean',
+      size: 100,
+      spacing: 100,
+      width: 1312,
+    },
+    entries: [],
+  },
+  lotus_sand: {
+    id: 'lotus_sand',
+    name: 'Padma Lotus',
+    category: 'standard',
+    builtin: true,
+    palette: {
+      base: '#881337',
+      background: '#fdf6f7',
+      border: '#f3cbd3',
+      radius: 12,
+      thickness: 1,
+      shadow: 'soft',
+      font: 'classic',
+      size: 100,
+      spacing: 100,
+      width: 1312,
+    },
+    entries: [],
+  },
+  imperial_emerald: {
+    id: 'imperial_emerald',
+    name: 'Imperial Emerald',
+    category: 'premium',
+    builtin: true,
+    palette: {
+      base: '#033323',
+      background: '#f4f9f6',
+      border: '#d4af37',
+      radius: 12,
+      thickness: 1,
+      shadow: 'strong',
+      font: 'classic',
+      size: 100,
+      spacing: 100,
+      width: 1312,
+    },
+    entries: [],
+  },
+  royal_amethyst: {
+    id: 'royal_amethyst',
+    name: 'Royal Amethyst',
+    category: 'premium',
+    builtin: true,
+    palette: {
+      base: '#2e1052',
+      background: '#f9f6fc',
+      border: '#cfbde5',
+      radius: 12,
+      thickness: 1,
+      shadow: 'strong',
+      font: 'classic',
+      size: 100,
+      spacing: 100,
+      width: 1312,
+    },
+    entries: [],
+  },
+  obsidian_gold: {
+    id: 'obsidian_gold',
+    name: 'Obsidian 24K Gold',
+    category: 'premium',
+    builtin: true,
+    palette: {
+      base: '#0f141c',
+      background: '#fbfaf6',
+      border: '#e0b94c',
+      radius: 8,
+      thickness: 1,
+      shadow: 'strong',
+      font: 'classic',
+      size: 100,
+      spacing: 100,
+      width: 1312,
+    },
+    entries: [],
+  },
+};
+
+export const BUILTIN_THEMES = Object.values(FACTORY_THEMES).filter(
+  (t) => t.id !== 'default'
+);
+
 function loadSavedThemes() {
+  let custom = [];
   try {
     const raw = JSON.parse(localStorage.getItem(savedThemesKey));
-    return Array.isArray(raw)
-      ? raw.filter(
-          (t) =>
-            t &&
-            typeof t.id === 'string' &&
-            typeof t.name === 'string' &&
-            t.palette &&
-            Array.isArray(t.entries)
-        )
-      : [];
+    if (Array.isArray(raw)) {
+      custom = raw.filter(
+        (t) =>
+          t &&
+          typeof t.id === 'string' &&
+          typeof t.name === 'string' &&
+          t.palette &&
+          Array.isArray(t.entries) &&
+          !BUILTIN_THEMES.some((b) => b.id === t.id) &&
+          t.id !== 'default'
+      );
+    }
   } catch {
-    return [];
+    custom = [];
   }
+  return [...BUILTIN_THEMES, ...custom];
 }
 function loadActiveThemeId() {
   try {
@@ -124,8 +402,11 @@ function loadActiveThemeId() {
 
 function loadPalette() {
   try {
+    const activeId = loadActiveThemeId();
+    const factory = FACTORY_THEMES[activeId];
+    const basePalette = factory ? { ...defaults, ...factory.palette } : { ...defaults };
     const saved = JSON.parse(localStorage.getItem(storageKey));
-    const restored = { ...defaults };
+    const restored = { ...basePalette };
     for (const key of Object.keys(colors)) {
       if (hex.test(saved?.[key])) restored[key] = saved[key];
     }
@@ -264,7 +545,8 @@ export function ThemePicker() {
   // Keep the currently selected custom theme synced with live color & layout changes
   useEffect(() => {
     try {
-      localStorage.setItem(savedThemesKey, JSON.stringify(savedThemes));
+      const customOnly = savedThemes.filter((t) => !t.builtin);
+      localStorage.setItem(savedThemesKey, JSON.stringify(customOnly));
     } catch {
       /* Browser storage is optional. */
     }
@@ -277,7 +559,12 @@ export function ThemePicker() {
     }
   }, [activeThemeId]);
   useEffect(() => {
-    if (activeThemeId === 'default') return;
+    // Built-in themes (default, trust_blue, sastra_red) must remain pristine
+    if (
+      activeThemeId === 'default' ||
+      BUILTIN_THEMES.some((b) => b.id === activeThemeId)
+    )
+      return;
     setSavedThemes((prev) =>
       prev.map((t) =>
         t.id === activeThemeId
@@ -308,25 +595,97 @@ export function ThemePicker() {
   function switchTheme(id) {
     if (id === 'default') {
       setActiveThemeId('default');
-      elements.applyThemeSnapshot(defaults, []);
+      elements.applyThemeSnapshot({ ...defaults }, []);
+      try {
+        localStorage.removeItem(storageKey);
+        localStorage.removeItem('sasta-element-styles-v1');
+      } catch {}
       setFeedback('Switched to Default theme.');
       return;
     }
-    const found = savedThemes.find((t) => t.id === id);
-    if (!found) return;
-    setActiveThemeId(found.id);
+    const factory = FACTORY_THEMES[id];
+    if (factory) {
+      setActiveThemeId(factory.id);
+      elements.applyThemeSnapshot({ ...defaults, ...factory.palette }, []);
+      try {
+        localStorage.removeItem(storageKey);
+        localStorage.removeItem('sasta-element-styles-v1');
+      } catch {}
+      setFeedback(`Switched to "${factory.name}".`);
+      return;
+    }
+    const custom = savedThemes.find((t) => t.id === id);
+    if (!custom) return;
+    setActiveThemeId(custom.id);
     elements.applyThemeSnapshot(
-      { ...defaults, ...found.palette },
-      found.entries
+      { ...defaults, ...custom.palette },
+      custom.entries || []
     );
-    setFeedback(`Previewing "${found.name}".`);
+    setFeedback(`Switched to "${custom.name}".`);
+  }
+  function resetTheme(targetId = activeThemeId) {
+    const factory = FACTORY_THEMES[targetId];
+    if (factory) {
+      const pristinePalette = { ...defaults, ...factory.palette };
+      elements.applyThemeSnapshot(pristinePalette, []);
+      try {
+        localStorage.removeItem(storageKey);
+        localStorage.removeItem('sasta-element-styles-v1');
+      } catch {}
+      setSavedThemes((prev) =>
+        prev.map((t) =>
+          t.id === targetId
+            ? { ...t, palette: { ...factory.palette }, entries: [] }
+            : t
+        )
+      );
+      setFeedback(`Reset "${factory.name}" to factory default.`);
+      return;
+    }
+    const custom = savedThemes.find((t) => t.id === targetId);
+    if (custom) {
+      elements.applyThemeSnapshot({ ...defaults, ...custom.palette }, []);
+      setSavedThemes((prev) =>
+        prev.map((t) => (t.id === targetId ? { ...t, entries: [] } : t))
+      );
+      try {
+        localStorage.removeItem('sasta-element-styles-v1');
+      } catch {}
+      setFeedback(`Reset "${custom.name}" element edits.`);
+    }
+  }
+  function resetAllToFactory() {
+    try {
+      localStorage.removeItem(storageKey);
+      localStorage.removeItem('sasta-element-styles-v1');
+      localStorage.removeItem(savedThemesKey);
+      localStorage.removeItem(activeThemeKey);
+    } catch {}
+    setActiveThemeId('default');
+    setPalette({ ...defaults });
+    setSavedThemes(BUILTIN_THEMES);
+    elements.applyThemeSnapshot({ ...defaults }, []);
+    setFeedback('All themes and layouts reset to factory default.');
   }
   function removeSavedTheme(id) {
+    if (BUILTIN_THEMES.some((b) => b.id === id)) {
+      setFeedback('Built-in themes cannot be deleted.');
+      return;
+    }
     const target = savedThemes.find((t) => t.id === id);
     setSavedThemes((prev) => prev.filter((t) => t.id !== id));
-    if (activeThemeId === id) setActiveThemeId('default');
+    if (activeThemeId === id) {
+      setActiveThemeId('default');
+      elements.applyThemeSnapshot({ ...defaults }, []);
+    }
     if (target) setFeedback(`Deleted theme "${target.name}".`);
   }
+  const activeThemeObj =
+    FACTORY_THEMES[activeThemeId] ||
+    savedThemes.find((t) => t.id === activeThemeId) || {
+      name: 'Default',
+    };
+  const activeThemeName = activeThemeObj.name;
   const current = elements.selected
     ? { ...palette, ...elements.selected.initial, ...elements.selected.values }
     : palette;
@@ -365,13 +724,23 @@ export function ThemePicker() {
   }
   useLayoutEffect(() => {
     const root = document.documentElement;
+    const builtin = BUILTIN_THEMES.find((t) => t.id === activeThemeId);
+    const baseline = builtin ? { ...defaults, ...builtin.palette } : defaults;
+    if (activeThemeId && activeThemeId !== 'default') {
+      root.setAttribute('data-theme-name', activeThemeId);
+    } else {
+      root.removeAttribute('data-theme-name');
+    }
     const custom = Object.keys(defaults).some(
-      (key) => palette[key] !== defaults[key]
+      (key) => palette[key] !== baseline[key]
+    );
+    const customColors = Object.keys(colors).some(
+      (key) => palette[key] !== baseline[key]
     );
     for (const key of Object.keys(defaults)) {
-      root.toggleAttribute('data-theme-' + key, palette[key] !== defaults[key]);
+      root.toggleAttribute('data-theme-' + key, palette[key] !== baseline[key]);
     }
-    root.toggleAttribute('data-theme-preview', custom);
+    root.toggleAttribute('data-theme-preview', customColors || (!builtin && custom));
     root.dataset.themeFont = palette.font;
     root.style.setProperty('--preview-radius', palette.radius + 'px');
     root.style.setProperty('--preview-border', palette.thickness + 'px');
@@ -395,23 +764,24 @@ export function ThemePicker() {
       '--paper': paper,
       '--line': palette.border,
       '--on-accent': foreground(base),
-      '--text': paper === defaults.background ? null : ink,
+      '--text': paper === baseline.background ? null : ink,
       '--deep':
-        base === defaults.base
+        base === baseline.base
           ? null
           : 'color-mix(in srgb, var(--accent) 40%, black)',
       '--muted':
-        paper === defaults.background
+        paper === baseline.background
           ? null
           : 'color-mix(in srgb, var(--text) 80%, var(--paper))',
       '--wash':
-        paper === defaults.background
+        paper === baseline.background
           ? null
           : 'color-mix(in srgb, var(--paper) 94%, var(--text))',
       '--link-ink': contrast >= 4.5 ? base : ink,
     };
+    const applyCustomVars = !builtin || customColors;
     for (const [key, value] of Object.entries(vars)) {
-      if (custom && value) root.style.setProperty(key, value);
+      if (applyCustomVars && custom && value) root.style.setProperty(key, value);
       else root.style.removeProperty(key);
     }
     document
@@ -423,7 +793,7 @@ export function ThemePicker() {
     } catch {
       /* Preview also works without storage. */
     }
-  }, [palette]);
+  }, [palette, activeThemeId]);
   useEffect(() => {
     if (menu.current && !elements.editing) menu.current.open = false;
   }, [location.key]);
@@ -700,9 +1070,11 @@ export function ThemePicker() {
             )}
             <div className="saved-themes" aria-label="Saved themes">
               <div className="saved-themes-head">
-                <strong>Saved themes</strong>
-                <small>Switch to compare</small>
+                <strong>Themes (13 Collections)</strong>
+                <small>Select or reset to default</small>
               </div>
+
+              <div className="theme-section-label">Heritage &amp; Classic</div>
               <div className="saved-theme-list">
                 <button
                   type="button"
@@ -710,35 +1082,121 @@ export function ThemePicker() {
                   aria-pressed={activeThemeId === 'default'}
                   onClick={() => switchTheme('default')}
                 >
-                  Default
+                  <span
+                    className="theme-color-dot"
+                    style={{ backgroundColor: '#190003' }}
+                  />
+                  Classic Warm
                 </button>
-                {savedThemes.map((t) => (
-                  <div
-                    key={t.id}
-                    className={
-                      'saved-theme-item' +
-                      (activeThemeId === t.id ? ' is-active' : '')
-                    }
-                  >
+                {savedThemes
+                  .filter((t) => t.category !== 'premium' && t.builtin)
+                  .map((t) => (
                     <button
+                      key={t.id}
                       type="button"
                       className="saved-theme-chip"
                       aria-pressed={activeThemeId === t.id}
                       onClick={() => switchTheme(t.id)}
                     >
+                      <span
+                        className="theme-color-dot"
+                        style={{
+                          background:
+                            t.id === 'sasta_brown'
+                              ? 'linear-gradient(135deg, #323e62 50%, #885129 50%)'
+                              : t.palette.base,
+                        }}
+                      />
                       {t.name}
                     </button>
+                  ))}
+              </div>
+
+              <div className="theme-section-label premium-label">
+                ✨ Premium &amp; Rich Feel
+              </div>
+              <div className="saved-theme-list premium-theme-list">
+                {savedThemes
+                  .filter((t) => t.category === 'premium')
+                  .map((t) => (
                     <button
+                      key={t.id}
                       type="button"
-                      className="saved-theme-delete"
-                      aria-label={'Delete ' + t.name}
-                      title={'Delete ' + t.name}
-                      onClick={() => removeSavedTheme(t.id)}
+                      className="saved-theme-chip premium-chip"
+                      aria-pressed={activeThemeId === t.id}
+                      onClick={() => switchTheme(t.id)}
                     >
-                      <Trash2 size={12} />
+                      <span
+                        className="theme-color-dot"
+                        style={{
+                          backgroundColor: t.palette.base,
+                          borderColor: t.palette.border,
+                        }}
+                      />
+                      {t.name}
                     </button>
+                  ))}
+              </div>
+
+              {savedThemes.some((t) => !t.builtin) && (
+                <>
+                  <div className="theme-section-label">Custom Themes</div>
+                  <div className="saved-theme-list">
+                    {savedThemes
+                      .filter((t) => !t.builtin)
+                      .map((t) => (
+                        <div
+                          key={t.id}
+                          className={
+                            'saved-theme-item' +
+                            (activeThemeId === t.id ? ' is-active' : '')
+                          }
+                        >
+                          <button
+                            type="button"
+                            className="saved-theme-chip"
+                            aria-pressed={activeThemeId === t.id}
+                            onClick={() => switchTheme(t.id)}
+                          >
+                            <span
+                              className="theme-color-dot"
+                              style={{ backgroundColor: t.palette.base }}
+                            />
+                            {t.name}
+                          </button>
+                          <button
+                            type="button"
+                            className="saved-theme-delete"
+                            aria-label={'Delete ' + t.name}
+                            title={'Delete ' + t.name}
+                            onClick={() => removeSavedTheme(t.id)}
+                          >
+                            <Trash2 size={12} />
+                          </button>
+                        </div>
+                      ))}
                   </div>
-                ))}
+                </>
+              )}
+
+              <div className="theme-reset-row">
+                <button
+                  type="button"
+                  className="btn-theme-reset"
+                  onClick={() => resetTheme(activeThemeId)}
+                  title={`Reset active theme (${activeThemeName}) to factory default`}
+                >
+                  <RotateCcw size={12} />
+                  Reset "{activeThemeName}" to default
+                </button>
+                <button
+                  type="button"
+                  className="btn-theme-reset-all"
+                  onClick={resetAllToFactory}
+                  title="Reset all themes and clear all custom visual edits"
+                >
+                  Reset all
+                </button>
               </div>
               <form className="create-theme-form" onSubmit={createSavedTheme}>
                 <input
@@ -1101,6 +1559,20 @@ export function ThemePicker() {
                         ]}
                       />
                     </details>
+                    <details className="layout-properties" open>
+                      <summary>Blend &amp; mask</summary>
+                      <PropertyFields
+                        elements={elements}
+                        names={[
+                          'blendMode',
+                          'bgBlendMode',
+                          'clipPath',
+                          'backdropBlur',
+                          'backdropBrightness',
+                          'backdropContrast',
+                        ]}
+                      />
+                    </details>
                     <details className="layout-properties">
                       <summary>Effects &amp; filters</summary>
                       <PropertyFields
@@ -1112,6 +1584,8 @@ export function ThemePicker() {
                           'filterGrayscale',
                           'filterSaturate',
                           'filterHueRotate',
+                          'filterSepia',
+                          'filterInvert',
                         ]}
                       />
                       <div className="editor-quick">
@@ -1125,6 +1599,14 @@ export function ThemePicker() {
                               filterGrayscale: undefined,
                               filterSaturate: undefined,
                               filterHueRotate: undefined,
+                              filterSepia: undefined,
+                              filterInvert: undefined,
+                              blendMode: undefined,
+                              bgBlendMode: undefined,
+                              clipPath: undefined,
+                              backdropBlur: undefined,
+                              backdropBrightness: undefined,
+                              backdropContrast: undefined,
                             })
                           }
                         >
@@ -1143,21 +1625,18 @@ export function ThemePicker() {
               </div>
             </fieldset>
             <div className="theme-actions">
-              <button type="button" onClick={copy}>
+              <button type="button" onClick={() => copy(true)}>
                 <Copy size={14} />
-                Copy theme
+                Copy changes
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setActiveThemeId('default');
-                  setPalette(defaults);
-                  elements.reset();
-                  setFeedback('Default theme restored.');
-                }}
+                className="action-reset"
+                onClick={() => resetTheme(activeThemeId)}
+                title={`Reset ${activeThemeName} to factory default`}
               >
                 <RotateCcw size={13} />
-                Reset
+                Reset "{activeThemeName}"
               </button>
             </div>
             {feedback && <p role="status">{feedback}</p>}
@@ -1173,6 +1652,8 @@ export function ThemePicker() {
         onCanvasSelect={() => setPanel((old) => (old ? 'properties' : null))}
         showPanel={showPanel}
         panel={panel}
+        onResetTheme={() => resetTheme(activeThemeId)}
+        activeThemeName={activeThemeName}
       />
       {createPortal(picker, document.body)}
     </>

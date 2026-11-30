@@ -4,9 +4,58 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, ArrowRight } from 'lucide-react';
 
 export const office = {
+  name: 'Sasta Trust (HYD)',
+  tagline: 'A Journey Towards Spiritual Enlightenment',
+  regNo: '205/IV/2024',
+  pan: 'ABTKS3009C',
+  address:
+    'G-04, Sai Nilayam Apartments, Seetharam Nagar, RK Puram Post, Hyderabad - 500 056, Telangana',
+  campAddress:
+    'Azhudha River, Anakkallu, Koruthodu, Kerala',
   email: 'sastatrust@gmail.com',
   phone: '+91 93916 72398',
   tel: 'tel:+919391672398',
+};
+
+export const trustBoard = {
+  guruSwamy: {
+    name: 'Late Sri M S Subramaniam (Guru Swamy)',
+    alias: 'Mani Mama',
+    title: 'Guiding Spiritual Inspiration',
+    photo: '/founder.jpg',
+  },
+  founder: {
+    name: 'Mrs. S Jayalakshmi',
+    relation: 'W/o Late M Subramaniam (Guru Swamy)',
+    title: 'Founder',
+  },
+  disciples: ['Venu Swamy', 'Raja Swamy', 'CKS Swamy'],
+  trustees: [
+    {
+      role: 'President',
+      name: 'P. Venugopal',
+      phone: '9502165836',
+      tel: 'tel:9502165836',
+    },
+    {
+      role: 'General Secretary',
+      name: 'C. K. Srinivas',
+      phone: '9000014277',
+      tel: 'tel:9000014277',
+    },
+    {
+      role: 'Treasurer',
+      name: 'R. Sankaran',
+      phone: '9948299819',
+      tel: 'tel:9948299819',
+    },
+    {
+      role: 'Member',
+      name: 'M. G. Sagar',
+      phone: '',
+      tel: '',
+    },
+  ],
 };
 export const programmes = [
   ['Anna Prasadam', 'Free meals and drinking water at the Azhudha River camp.'],
@@ -55,8 +104,12 @@ export function RecordState({ records, children }) {
     return pageLayers(
       'RecordState',
       <div className="status" role="alert">
-        Records are temporarily unavailable.{' '}
-        <button className="link" onClick={records.retry}>
+        <span>Records are temporarily unavailable.</span>
+        <button
+          type="button"
+          className="btn secondary status-retry"
+          onClick={records.retry}
+        >
           Try again
         </button>
       </div>

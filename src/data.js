@@ -22,6 +22,19 @@ export function allEvents() {
     : Promise.resolve([]);
 }
 
+export function allMedia() {
+  return database
+    ? read(
+        database
+          .from('media')
+          .select(
+            'id, type, url, youtube_link, occasion_id, occasions(id, name, date)'
+          )
+          .order('id', { ascending: false })
+      )
+    : Promise.resolve([]);
+}
+
 export async function oneEvent(id) {
   if (!database) return null;
   const event = await read(

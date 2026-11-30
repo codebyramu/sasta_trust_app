@@ -10,6 +10,7 @@ import {
   X,
   ChevronDown,
   Mail,
+  ReceiptText,
 } from 'lucide-react';
 import { useAccount } from './account';
 import { database } from './data';
@@ -107,7 +108,7 @@ export default function Shell() {
         <div className="utility">
           <div className="wrap utility-inner">
             <span>
-              <MapPin size={13} /> HYDERABAD
+              <MapPin size={13} /> Hyderabad &middot; Azhudha River Camp
             </span>
             <div>
               <a className="help-phone" href={office.tel}>
@@ -138,37 +139,46 @@ export default function Shell() {
             </div>
           </div>
         </div>
-        <div className="wrap mast">
-          <Identity />
-          <nav className="mast-nav" aria-label="Primary navigation">
-            <div
-              id="nav-list"
-              className={'nav-links' + (mobile ? ' open' : '')}
-            >
-              {links.map(([to, label]) => (
-                <NavLink end key={to} to={to} onClick={() => setMobile(false)}>
-                  {label}
+        <div className="mast-band">
+          <div className="wrap mast">
+            <Identity />
+            <nav className="mast-nav" aria-label="Primary navigation">
+              <div
+                id="nav-list"
+                className={'nav-links' + (mobile ? ' open' : '')}
+              >
+                {links.map(([to, label]) => (
+                  <NavLink end key={to} to={to} onClick={() => setMobile(false)}>
+                    {label}
+                  </NavLink>
+                ))}
+                <NavLink
+                  className="nav-receipts-mobile"
+                  to="/receipts"
+                  onClick={() => setMobile(false)}
+                >
+                  Donation receipts
                 </NavLink>
-              ))}
+              </div>
+            </nav>
+            <div className="mast-actions">
+              <Link className="receipt-nav" to="/receipts">
+                <ReceiptText size={14} /> Receipts
+              </Link>
+              <Link className="btn" to="/donations">
+                <Heart size={15} /> Donate
+              </Link>
+              <button
+                type="button"
+                className="menu-toggle"
+                aria-expanded={mobile}
+                aria-controls="nav-list"
+                aria-label="Toggle navigation menu"
+                onClick={() => setMobile(!mobile)}
+              >
+                {mobile ? <X size={18} /> : <Menu size={18} />}
+              </button>
             </div>
-          </nav>
-          <Link className="btn" to="/donations">
-            <Heart size={16} /> Make a donation
-          </Link>
-        </div>
-        <div className="nav announcement-bar">
-          <div className="wrap nav-inner">
-            <button
-              className="menu-toggle"
-              aria-expanded={mobile}
-              aria-controls="nav-list"
-              onClick={() => setMobile(!mobile)}
-            >
-              {mobile ? <X size={17} /> : <Menu size={17} />}Menu
-            </button>
-            <Link className="receipt-nav" to="/receipts">
-              Donation receipts
-            </Link>
           </div>
         </div>
       </header>
@@ -208,11 +218,16 @@ export default function Shell() {
               <Phone size={14} />
               {office.phone}
             </a>
+            <p className="footer-office-address">
+              G-04 Sai Nilayam, Seetharam Nagar, RK Puram Post, Hyderabad - 500056
+            </p>
           </div>
         </div>
         <div className="footer-end">
           <div className="wrap">
-            <span>© {new Date().getFullYear()} Sasta Trust</span>
+            <span>
+              © {new Date().getFullYear()} Sasta Trust (HYD) · Regd. No. 205/IV/2024 · PAN: ABTKS3009C
+            </span>
             <Link to="/signin?next=/admin">Staff sign-in</Link>
           </div>
         </div>

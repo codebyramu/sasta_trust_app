@@ -4,6 +4,7 @@ import {
   Move,
   ListChecks,
   RotateCw,
+  RotateCcw,
   Undo2,
   Redo2,
   Check,
@@ -69,6 +70,10 @@ const SHORTCUTS = [
   ['Ctrl+C', 'Copy selected element (and style)'],
   ['Ctrl+V', 'Paste copied element (or copied style)'],
   ['Ctrl+D', 'Duplicate selected element'],
+  ['Ctrl+]', 'Bring forward (+1 layer)'],
+  ['Ctrl+[', 'Send backward (-1 layer)'],
+  ['Ctrl+Shift+]', 'Bring to front of group'],
+  ['Ctrl+Shift+[', 'Send to back (behind group)'],
   ['Delete / Backspace', 'Delete selected layers (with confirmation)'],
   ['Escape', 'Stop paste-on-click / deselect / exit'],
   ['Arrow keys', 'Nudge 1 px'],
@@ -257,7 +262,14 @@ function ContextMenu({ items, x, y, onClose }) {
   );
 }
 
-export function VisualEditor({ elements, showPanel, panel, onCanvasSelect }) {
+export function VisualEditor({
+  elements,
+  showPanel,
+  panel,
+  onCanvasSelect,
+  onResetTheme,
+  activeThemeName,
+}) {
   const [box, setBox] = useState(null),
     [snap, setSnap] = useState(true),
     [ratio, setRatio] = useState(false),
@@ -268,6 +280,9 @@ export function VisualEditor({ elements, showPanel, panel, onCanvasSelect }) {
   const [showAddDrawer, setShowAddDrawer] = useState(false);
   const [brushColor, setBrushColor] = useState('#e5c882');
   const [brushSize, setBrushSize] = useState(10);
+  const [brushBlend, setBrushBlend] = useState('normal');
+  const [brushOpacity, setBrushOpacity] = useState(100);
+  const [brushType, setBrushType] = useState('smooth');
   const [paintDraft, setPaintDraft] = useState(null);
   const [ctxMenu, setCtxMenu] = useState(null); // { x, y }
   const gesture = useRef(null),
@@ -446,15 +461,21 @@ export function VisualEditor({ elements, showPanel, panel, onCanvasSelect }) {
     function startPaint(e) {
       if (gesture.current) return;
       const id = e.pointerId;
-      const { color = '#e5c882', size = 10 } = api.current.drawTool || {};
+      const {
+        color = '#e5c882',
+        size = 10,
+        blendMode = 'normal',
+        opacity = 100,
+        brushType = 'smooth',
+      } = api.current.drawTool || {};
       let pts = [{ x: e.clientX, y: e.clientY }];
-      setPaintDraft({ points: pts, color, size });
+      setPaintDraft({ points: pts, color, size, blendMode, opacity, brushType });
       function move(event) {
         if (event.pointerId !== id) return;
         const prev = pts[pts.length - 1];
         if (Math.hypot(event.clientX - prev.x, event.clientY - prev.y) < 3) return;
         pts = [...pts, { x: event.clientX, y: event.clientY }];
-        setPaintDraft({ points: pts, color, size });
+        setPaintDraft({ points: pts, color, size, blendMode, opacity, brushType });
       }
       function finish(event) {
         if (event.pointerId !== id) return;
@@ -466,6 +487,9 @@ export function VisualEditor({ elements, showPanel, panel, onCanvasSelect }) {
           points: pts,
           color,
           strokeWidth: size,
+          blendMode,
+          opacity,
+          brushType,
         });
       }
       function cancel() {
@@ -704,6 +728,20 @@ export function VisualEditor({ elements, showPanel, panel, onCanvasSelect }) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && model.canCopyElement) {
         e.preventDefault();
         model.duplicateSelected?.();
+        return;
+      }
+      // Ctrl+] – bring forward or bring to front
+      if ((e.ctrlKey || e.metaKey) && (e.key === ']' || e.key === '}' || e.code === 'BracketRight') && model.selected) {
+        e.preventDefault();
+        if (e.shiftKey) model.bringToFront?.();
+        else model.stepLayer?.(1);
+        return;
+      }
+      // Ctrl+[ – send backward or send to back
+      if ((e.ctrlKey || e.metaKey) && (e.key === '[' || e.key === '{' || e.code === 'BracketLeft') && model.selected) {
+        e.preventDefault();
+        if (e.shiftKey) model.sendToBack?.();
+        else model.stepLayer?.(-1);
         return;
       }
       // Delete / Backspace – ask before deleting selected elements
@@ -1100,6 +1138,25 @@ export function VisualEditor({ elements, showPanel, panel, onCanvasSelect }) {
         >
           <Redo2 size={16} />
         </button>
+        {onResetTheme && (
+          <button
+            type="button"
+            className="editor-reset-btn"
+            title={`Reset ${activeThemeName || 'theme'} to default layout and style`}
+            onClick={() => {
+              if (
+                window.confirm(
+                  `Reset "${activeThemeName || 'current theme'}" to its default layout and colors? All custom visual edits will be cleared.`
+                )
+              ) {
+                onResetTheme();
+              }
+            }}
+          >
+            <RotateCcw size={15} />
+            Reset theme
+          </button>
+        )}
         <button
           aria-pressed={elements.multiPick}
           title="Tap layers to add or remove them from the selection"
@@ -1143,7 +1200,14 @@ export function VisualEditor({ elements, showPanel, panel, onCanvasSelect }) {
             elements.setDrawTool(
               elements.drawTool?.kind === 'paint'
                 ? null
-                : { kind: 'paint', color: brushColor, size: brushSize }
+                : {
+                    kind: 'paint',
+                    color: brushColor,
+                    size: brushSize,
+                    blendMode: brushBlend,
+                    opacity: brushOpacity,
+                    brushType,
+                  }
             );
           }}
         >
@@ -1251,6 +1315,14 @@ export function VisualEditor({ elements, showPanel, panel, onCanvasSelect }) {
           data-editor-ui
           className="paint-draft-overlay"
           viewBox={`0 0 ${window.innerWidth} ${window.innerHeight}`}
+          style={{
+            mixBlendMode: paintDraft.blendMode || 'normal',
+            opacity: (paintDraft.opacity ?? 100) / 100,
+            filter:
+              paintDraft.brushType === 'glow'
+                ? `drop-shadow(0 0 8px ${paintDraft.color})`
+                : 'none',
+          }}
         >
           <path
             d={paintDraft.points
@@ -1259,6 +1331,9 @@ export function VisualEditor({ elements, showPanel, panel, onCanvasSelect }) {
             fill="none"
             stroke={paintDraft.color}
             strokeWidth={paintDraft.size}
+            strokeDasharray={
+              paintDraft.brushType === 'dashed' ? '8 6' : undefined
+            }
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -1272,7 +1347,7 @@ export function VisualEditor({ elements, showPanel, panel, onCanvasSelect }) {
           aria-label="Add paint, diagrams, and text"
         >
           <div className="add-drawer-head">
-            <strong>Add paint, diagrams &amp; text</strong>
+            <strong>Studio: Paint &amp; Diagrams</strong>
             <button
               aria-label="Close drawer"
               onClick={() => setShowAddDrawer(false)}
@@ -1280,6 +1355,41 @@ export function VisualEditor({ elements, showPanel, panel, onCanvasSelect }) {
               <X size={14} />
             </button>
           </div>
+
+          <div className="add-brush-styles">
+            <span className="add-section-label">Brush type</span>
+            <div className="add-style-chips">
+              {[
+                ['smooth', 'Round 🖌️', 'normal', 100],
+                ['marker', 'Marker 🖊️', 'multiply', 70],
+                ['glow', 'Neon 💫', 'screen', 100],
+                ['watercolor', 'Glaze 🎨', 'multiply', 50],
+                ['dashed', 'Dashed ✂️', 'normal', 100],
+              ].map(([t, lbl, bm, op]) => (
+                <button
+                  key={t}
+                  type="button"
+                  className={brushType === t ? 'is-active' : ''}
+                  onClick={() => {
+                    setBrushType(t);
+                    setBrushBlend(bm);
+                    setBrushOpacity(op);
+                    if (elements.drawTool?.kind === 'paint') {
+                      elements.setDrawTool({
+                        ...elements.drawTool,
+                        brushType: t,
+                        blendMode: bm,
+                        opacity: op,
+                      });
+                    }
+                  }}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="add-brush-row">
             <label>
               Color
@@ -1304,7 +1414,7 @@ export function VisualEditor({ elements, showPanel, panel, onCanvasSelect }) {
                 type="range"
                 aria-label="Brush size"
                 min="2"
-                max="28"
+                max="48"
                 value={brushSize}
                 onChange={(e) => {
                   const nextSize = Number(e.target.value);
@@ -1317,24 +1427,102 @@ export function VisualEditor({ elements, showPanel, panel, onCanvasSelect }) {
                 }}
               />
             </label>
+            <label>
+              Blend
+              <select
+                value={brushBlend}
+                onChange={(e) => {
+                  const nextBlend = e.target.value;
+                  setBrushBlend(nextBlend);
+                  if (elements.drawTool?.kind === 'paint')
+                    elements.setDrawTool({
+                      ...elements.drawTool,
+                      blendMode: nextBlend,
+                    });
+                }}
+              >
+                <option value="normal">Normal</option>
+                <option value="multiply">Multiply (Ink)</option>
+                <option value="screen">Screen (Glow)</option>
+                <option value="overlay">Overlay</option>
+                <option value="difference">Difference</option>
+              </select>
+            </label>
+            <label>
+              Opacity ({brushOpacity}%)
+              <input
+                type="range"
+                aria-label="Brush opacity"
+                min="10"
+                max="100"
+                step="5"
+                value={brushOpacity}
+                onChange={(e) => {
+                  const nextOp = Number(e.target.value);
+                  setBrushOpacity(nextOp);
+                  if (elements.drawTool?.kind === 'paint')
+                    elements.setDrawTool({
+                      ...elements.drawTool,
+                      opacity: nextOp,
+                    });
+                }}
+              />
+            </label>
           </div>
+
+          <div className="add-swatches-row">
+            {[
+              '#e5c882',
+              '#c93847',
+              '#190003',
+              '#ffffff',
+              '#2b3a67',
+              '#0d9488',
+              '#8b5cf6',
+              '#ec4899',
+            ].map((c) => (
+              <button
+                key={c}
+                type="button"
+                className="add-swatch-chip"
+                style={{ backgroundColor: c }}
+                title={`Select color ${c}`}
+                onClick={() => {
+                  setBrushColor(c);
+                  if (elements.drawTool)
+                    elements.setDrawTool({
+                      ...elements.drawTool,
+                      color: c,
+                    });
+                }}
+              />
+            ))}
+          </div>
+
           <div className="add-drawer-grid">
             <button
+              className="add-brush-launch"
               aria-pressed={elements.drawTool?.kind === 'paint'}
               onClick={() => {
                 elements.setDrawTool({
                   kind: 'paint',
                   color: brushColor,
                   size: brushSize,
+                  blendMode: brushBlend,
+                  opacity: brushOpacity,
+                  brushType,
                 });
                 setShowAddDrawer(false);
               }}
             >
-              Freehand brush
+              Start painting 🖌️
             </button>
             {[
               ['splash', 'Paint splash'],
+              ['watercolor', 'Watercolor splash'],
               ['highlight', 'Brush wave'],
+              ['swash', 'Calligraphy swash'],
+              ['glowblob', 'Glow aura'],
               ['arrow', 'Arrow'],
               ['box', 'Box diagram'],
               ['circle', 'Circle'],
@@ -1417,8 +1605,10 @@ export function VisualEditor({ elements, showPanel, panel, onCanvasSelect }) {
             },
             { label: 'Paste style to similar', action: () => elements.pasteStyleToSimilar?.(), disabled: !elements.copiedStyle },
             { label: 'd3', divider: true },
-            { label: 'Bring forward (+1 layer)', action: () => elements.stepLayer?.(1) },
-            { label: 'Send backward (-1 layer)', action: () => elements.stepLayer?.(-1) },
+            { label: 'Bring to front (Ctrl+Shift+])', action: () => elements.bringToFront?.() },
+            { label: 'Bring forward (Ctrl+])', action: () => elements.stepLayer?.(1) },
+            { label: 'Send backward (Ctrl+[)', action: () => elements.stepLayer?.(-1) },
+            { label: 'Send to back (Ctrl+Shift+[)', action: () => elements.sendToBack?.() },
             { label: 'Flip horizontal', action: () => elements.flipH?.() },
             { label: 'Flip vertical', action: () => elements.flipV?.() },
             { label: 'd4', divider: true },
@@ -1612,6 +1802,32 @@ export function LayoutProperties({ elements }) {
       />
       <div className="editor-quick">
         <button
+          onClick={() => elements.bringToFront?.()}
+          title="Bring to front of all layers (Ctrl+Shift+])"
+        >
+          To front
+        </button>
+        <button
+          onClick={() => elements.stepLayer?.(1)}
+          title="Bring forward (+1 layer) (Ctrl+])"
+        >
+          Forward
+        </button>
+        <button
+          onClick={() => elements.stepLayer?.(-1)}
+          title="Send backward (-1 layer) (Ctrl+[)"
+        >
+          Backward
+        </button>
+        <button
+          onClick={() => elements.sendToBack?.()}
+          title="Send behind all layers (Ctrl+Shift+[)"
+        >
+          To back
+        </button>
+      </div>
+      <div className="editor-quick">
+        <button
           onClick={() =>
             elements.batch({ width: undefined, height: undefined })
           }
@@ -1637,6 +1853,13 @@ export function LayoutProperties({ elements }) {
           Center in parent
         </button>
       </div>
+      <details className="layout-properties" open>
+        <summary>Blend mode &amp; shape mask</summary>
+        <PropertyFields
+          names={['blendMode', 'clipPath', 'backdropBlur', 'filterBlur']}
+          elements={elements}
+        />
+      </details>
       <details className="layout-properties" open>
         <summary>Spacing &amp; layout</summary>
         <PropertyFields
@@ -1782,11 +2005,54 @@ export function LayerActions({ elements }) {
           Edit text
         </button>
       )}
+      {/* Robust Stacking Controls: Front, Forward, Backward, Back */}
+      <div className="layer-stack-group" title="Layer stacking (Z-index)">
+        <button
+          disabled={locked}
+          title="Bring to front of all elements (Ctrl+Shift+])"
+          onClick={() => {
+            elements.bringToFront?.();
+            setNotice('Moved to front of stack');
+          }}
+        >
+          To front
+        </button>
+        <button
+          disabled={locked}
+          title={`Bring forward (+1 layer, current: ${currentLayer}) (Ctrl+])`}
+          onClick={() => {
+            elements.stepLayer?.(1);
+            setNotice(`Stack level: ${currentLayer + 1}`);
+          }}
+        >
+          Forward
+        </button>
+        <button
+          disabled={locked}
+          title={`Send backward (-1 layer, current: ${currentLayer}) (Ctrl+[)`}
+          onClick={() => {
+            elements.stepLayer?.(-1);
+            setNotice(`Stack level: ${currentLayer - 1}`);
+          }}
+        >
+          Backward
+        </button>
+        <button
+          disabled={locked}
+          title="Send behind all elements (Ctrl+Shift+[)"
+          onClick={() => {
+            elements.sendToBack?.();
+            setNotice('Moved to back of stack');
+          }}
+        >
+          To back
+        </button>
+      </div>
       {!multi && (
         <>
           <button
             disabled={!reorder || i <= 0}
-            title="Move earlier in this group"
+            title="Move earlier in this group (DOM flow)"
             onClick={() => {
               elements.stepOrder(node, -1);
               setNotice('Moved earlier in group');
@@ -1797,7 +2063,7 @@ export function LayerActions({ elements }) {
           </button>
           <button
             disabled={!reorder || i === siblings.length - 1}
-            title="Move later in this group"
+            title="Move later in this group (DOM flow)"
             onClick={() => {
               elements.stepOrder(node, 1);
               setNotice('Moved later in group');
@@ -1805,26 +2071,6 @@ export function LayerActions({ elements }) {
           >
             <ChevronDown size={14} />
             Later
-          </button>
-          <button
-            disabled={!reorder}
-            title="Move above siblings (z-index)"
-            onClick={() => {
-              elements.stack(node, true);
-              setNotice('Moved to front of group');
-            }}
-          >
-            Bring to front
-          </button>
-          <button
-            disabled={!reorder}
-            title="Move behind siblings (z-index)"
-            onClick={() => {
-              elements.stack(node, false);
-              setNotice('Moved to back of group');
-            }}
-          >
-            Send to back
           </button>
         </>
       )}
@@ -1844,30 +2090,6 @@ export function LayerActions({ elements }) {
           Select similar (page)
         </button>
       )}
-      <button
-        disabled={locked}
-        title={`Increase stack level (current: ${currentLayer})`}
-        onClick={() => {
-          elements.stepLayer?.(1);
-          setNotice(`Stack level: ${currentLayer + 1}`);
-        }}
-      >
-        Bring forward
-      </button>
-      <button
-        disabled={locked}
-        title={`Decrease stack level (current: ${currentLayer})`}
-        onClick={() => {
-          elements.stepLayer?.(-1);
-          setNotice(
-            currentLayer > 0
-              ? `Stack level: ${currentLayer - 1}`
-              : 'Moved behind siblings (level 0)'
-          );
-        }}
-      >
-        Send backward
-      </button>
       <button
         disabled={locked}
         aria-pressed={rows.some((r) => r.values.flipH)}

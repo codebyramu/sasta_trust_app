@@ -91,6 +91,49 @@ export const layoutControls = {
     radial: 'Radial gradient',
   }),
   gradientAngle: number('Gradient angle (°)', 0, 360, 135),
+  // Blend & Glass effects
+  blendMode: choices('Blend mode', {
+    normal: 'Normal',
+    multiply: 'Multiply (Ink / Shadow)',
+    screen: 'Screen (Luminous / Glow)',
+    overlay: 'Overlay (Vibrant contrast)',
+    darken: 'Darken',
+    lighten: 'Lighten',
+    'color-dodge': 'Color Dodge (Bright)',
+    'color-burn': 'Color Burn (Deep)',
+    'hard-light': 'Hard Light',
+    'soft-light': 'Soft Light',
+    difference: 'Difference (Invert)',
+    exclusion: 'Exclusion',
+    hue: 'Hue',
+    saturation: 'Saturation',
+    color: 'Color',
+    luminosity: 'Luminosity',
+  }),
+  bgBlendMode: choices('Background blend', {
+    normal: 'Normal',
+    multiply: 'Multiply',
+    screen: 'Screen',
+    overlay: 'Overlay',
+    darken: 'Darken',
+    lighten: 'Lighten',
+    difference: 'Difference',
+  }),
+  backdropBlur: number('Backdrop blur (glass px)', 0, 80, 0, 0.5),
+  backdropBrightness: number('Backdrop brightness (%)', 0, 300, 100),
+  backdropContrast: number('Backdrop contrast (%)', 0, 300, 100),
+  clipPath: choices('Shape mask', {
+    none: 'None (Original)',
+    pill: 'Pill / Capsule',
+    circle: 'Circle / Oval',
+    arch: 'Arch (Top curve)',
+    slant: 'Slanted dynamic',
+    diamond: 'Diamond',
+    hexagon: 'Hexagon',
+    blob: 'Organic blob',
+    wave: 'Wave bottom',
+    star: 'Star shape',
+  }),
   // Filters
   filterBlur: number('Blur (px)', 0, 100, 0, 0.5),
   filterBrightness: number('Brightness (%)', 0, 500, 100),
@@ -98,6 +141,8 @@ export const layoutControls = {
   filterGrayscale: number('Grayscale (%)', 0, 100, 0),
   filterSaturate: number('Saturate (%)', 0, 500, 100),
   filterHueRotate: number('Hue rotate (°)', -360, 360, 0),
+  filterSepia: number('Sepia (%)', 0, 100, 0),
+  filterInvert: number('Invert (%)', 0, 100, 0),
 };
 export const corners = {
   tl: 'Top left',
@@ -202,6 +247,42 @@ export function applyLayout(values, set, metrics) {
     px('margin' + side, 'margin-' + key);
   }
   if (values.hidden === true) set('display', 'none');
+  // Blend modes
+  if (values.blendMode && values.blendMode !== 'normal') {
+    set('mix-blend-mode', values.blendMode);
+  }
+  if (values.bgBlendMode && values.bgBlendMode !== 'normal') {
+    set('background-blend-mode', values.bgBlendMode);
+  }
+  // Backdrop filters (glassmorphism)
+  const backdropParts = [];
+  if (values.backdropBlur !== undefined && values.backdropBlur !== 0)
+    backdropParts.push(`blur(${values.backdropBlur}px)`);
+  if (values.backdropBrightness !== undefined && values.backdropBrightness !== 100)
+    backdropParts.push(`brightness(${values.backdropBrightness}%)`);
+  if (values.backdropContrast !== undefined && values.backdropContrast !== 100)
+    backdropParts.push(`contrast(${values.backdropContrast}%)`);
+  if (backdropParts.length) {
+    set('backdrop-filter', backdropParts.join(' '));
+    set('-webkit-backdrop-filter', backdropParts.join(' '));
+  }
+  // Shape masks
+  if (values.clipPath && values.clipPath !== 'none') {
+    const clips = {
+      pill: 'inset(0 round 9999px)',
+      circle: 'circle(50% at 50% 50%)',
+      arch: 'inset(0 round 100px 100px 0 0)',
+      slant: 'polygon(0 0, 100% 4%, 100% 100%, 0 96%)',
+      diamond: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)',
+      hexagon: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)',
+      blob: 'polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)',
+      wave: 'polygon(0 0, 100% 0, 100% 90%, 75% 98%, 50% 92%, 25% 98%, 0 90%)',
+      star: 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)',
+    };
+    if (clips[values.clipPath]) {
+      set('clip-path', clips[values.clipPath]);
+    }
+  }
   // CSS filter composition
   const filterParts = [];
   if (values.filterBlur !== undefined && values.filterBlur !== 0)
@@ -216,6 +297,10 @@ export function applyLayout(values, set, metrics) {
     filterParts.push(`saturate(${values.filterSaturate}%)`);
   if (values.filterHueRotate !== undefined && values.filterHueRotate !== 0)
     filterParts.push(`hue-rotate(${values.filterHueRotate}deg)`);
+  if (values.filterSepia !== undefined && values.filterSepia !== 0)
+    filterParts.push(`sepia(${values.filterSepia}%)`);
+  if (values.filterInvert !== undefined && values.filterInvert !== 0)
+    filterParts.push(`invert(${values.filterInvert}%)`);
   if (filterParts.length) set('filter', filterParts.join(' '));
   prop('textDecoration', 'text-decoration');
   prop('textTransform', 'text-transform');

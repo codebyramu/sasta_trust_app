@@ -43,12 +43,20 @@ const styleKeys = new Set([
   'gradientType',
   'gradientColor',
   'gradientAngle',
+  'blendMode',
+  'bgBlendMode',
+  'backdropBlur',
+  'backdropBrightness',
+  'backdropContrast',
+  'clipPath',
   'filterBlur',
   'filterBrightness',
   'filterContrast',
   'filterGrayscale',
   'filterSaturate',
   'filterHueRotate',
+  'filterSepia',
+  'filterInvert',
   'flipH',
   'flipV',
   ...Object.keys(corners),
@@ -315,12 +323,20 @@ function readLayer(node, path, defaults) {
     gradientType: 'solid',
     gradientColor: defaults.base,
     gradientAngle: 135,
+    blendMode: 'normal',
+    bgBlendMode: 'normal',
+    backdropBlur: 0,
+    backdropBrightness: 100,
+    backdropContrast: 100,
+    clipPath: 'none',
     filterBlur: 0,
     filterBrightness: 100,
     filterContrast: 100,
     filterGrayscale: 0,
     filterSaturate: 100,
     filterHueRotate: 0,
+    filterSepia: 0,
+    filterInvert: 0,
     text: ownText(node),
   };
   for (const [key, side] of Object.entries(corners))
@@ -874,33 +890,56 @@ export function useElementTheme(
       target = siblings[siblings.indexOf(node) + step];
     if (target) reorder(node, target, step > 0);
   }
+  function bringToFront(targets) {
+    const nodes = (
+      targets || selectedRows.map((r) => document.querySelector(r.selector))
+    ).filter((n) => n && !locked(n));
+    if (!nodes.length) return;
+    let maxZ = 0;
+    for (const node of nodes) {
+      const parent = node.parentElement;
+      if (parent) {
+        const siblings = orderedChildren(parent);
+        for (const s of siblings) {
+          const row = rowFor(s);
+          const v = layerValue(row, 'layer');
+          const cz = parseInt(getComputedStyle(s).zIndex);
+          if (Number.isFinite(v)) maxZ = Math.max(maxZ, v);
+          if (!isNaN(cz)) maxZ = Math.max(maxZ, cz);
+        }
+      }
+    }
+    const newLayer = Math.min(10000, Math.max(1, maxZ + 1));
+    const edits = nodes.map((n) => [rowFor(n), { layer: newLayer }]);
+    editMany(edits);
+  }
+  function sendToBack(targets) {
+    const nodes = (
+      targets || selectedRows.map((r) => document.querySelector(r.selector))
+    ).filter((n) => n && !locked(n));
+    if (!nodes.length) return;
+    let minZ = 0;
+    for (const node of nodes) {
+      const parent = node.parentElement;
+      if (parent) {
+        const siblings = orderedChildren(parent);
+        for (const s of siblings) {
+          const row = rowFor(s);
+          const v = layerValue(row, 'layer');
+          const cz = parseInt(getComputedStyle(s).zIndex);
+          if (Number.isFinite(v)) minZ = Math.min(minZ, v);
+          if (!isNaN(cz)) minZ = Math.min(minZ, cz);
+        }
+      }
+    }
+    const newLayer = Math.max(-10000, Math.min(-1, minZ - 1));
+    const edits = nodes.map((n) => [rowFor(n), { layer: newLayer }]);
+    editMany(edits);
+  }
   function stack(node, front) {
     if (!node || locked(node)) return;
-    const siblings = orderedChildren(node.parentElement).filter(
-      (n) => n !== node
-    );
-    const row = rowFor(node);
-    const current = layerValue(row, 'layer') || 0;
-    if (!siblings.length) {
-      change([[row, { layer: front ? Math.min(10000, current + 1) : 0 }]], row);
-      return;
-    }
-    const levels = siblings.map(
-      (n) => parseInt(getComputedStyle(n).zIndex) || 0
-    );
-    // A non-negative level keeps a back layer above the group's background.
-    const min = Math.min(...levels),
-      max = Math.max(...levels);
-    const edits = front
-      ? [[row, { layer: Math.min(10000, Math.max(max + 1, current)) }]]
-      : [
-          ...siblings.map((n, i) => [
-            rowFor(n),
-            { layer: Math.min(10000, levels[i] - min + 1) },
-          ]),
-          [row, { layer: 0 }],
-        ];
-    change(edits, row);
+    if (front) bringToFront([node]);
+    else sendToBack([node]);
   }
   useLayoutEffect(() => {
     syncClones(entries, path);
@@ -1118,11 +1157,18 @@ export function useElementTheme(
       document.documentElement.setAttribute('data-draw-tool', drawTool.kind);
     else document.documentElement.removeAttribute('data-draw-tool');
   }, [editing, drawTool]);
-  function addPaintStroke({ points, color = '#e5c882', strokeWidth = 10 }) {
+  function addPaintStroke({
+    points,
+    color = '#e5c882',
+    strokeWidth = 10,
+    blendMode = 'normal',
+    opacity = 100,
+    brushType = 'smooth',
+  }) {
     if (!points?.length) return null;
     const xs = points.map((p) => p.x),
       ys = points.map((p) => p.y);
-    const pad = Math.ceil(strokeWidth / 2) + 4;
+    const pad = Math.ceil(strokeWidth / 2) + 6;
     const boxLeft = Math.min(...xs) - pad;
     const boxTop = Math.min(...ys) - pad;
     const w = Math.max(24, Math.round(Math.max(...xs) + pad - boxLeft));
@@ -1138,7 +1184,8 @@ export function useElementTheme(
     const inMain = parentEl === main || !!parentEl.closest('#main');
     const rowPath = inMain ? path : '*';
     const selector = `#root [data-layer-id=${CSS.escape(id)}]`;
-    const html = `<svg data-layer-id="${id}" data-layer-clone="1" data-layer-added="paint-stroke" data-layer-overlay="1" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${d}" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
+    const dashAttr = brushType === 'dashed' ? ' stroke-dasharray="8 6"' : '';
+    const html = `<svg data-layer-id="${id}" data-layer-clone="1" data-layer-added="paint-stroke" data-layer-overlay="1" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${d}" stroke-linecap="round" stroke-linejoin="round"${dashAttr} /></svg>`;
     const initial = {
       ...defaults,
       base: color,
@@ -1150,9 +1197,12 @@ export function useElementTheme(
       width: w,
       height: h,
       text: null,
+      blendMode,
+      opacity,
+      filterBlur: 0,
     };
     const values = {
-      name: 'Paint stroke',
+      name: `Paint stroke (${brushType})`,
       x: relX,
       y: relY,
       width: w,
@@ -1162,6 +1212,8 @@ export function useElementTheme(
       strokeWidth,
       transparent: true,
       layer: 6,
+      blendMode,
+      opacity,
     };
     const newRow = {
       id,
@@ -1214,6 +1266,54 @@ export function useElementTheme(
         html: (id) =>
           `<svg data-layer-id="${id}" data-layer-clone="1" data-layer-added="paint-fill" data-layer-overlay="1" viewBox="0 0 220 92" preserveAspectRatio="none"><path d="M18,52 C10,26 42,10 82,16 C118,22 146,6 184,14 C210,20 214,44 196,56 C214,66 204,84 176,82 C136,78 96,88 54,82 C24,78 4,68 18,52 Z"/><circle cx="24" cy="14" r="6"/><circle cx="204" cy="76" r="5"/><circle cx="152" cy="86" r="3.5"/></svg>`,
         values: { base: color, fill: color, transparent: true, layer: 5 },
+      },
+      watercolor: {
+        label: 'Watercolor splash',
+        tag: 'svg',
+        w: 240,
+        h: 120,
+        html: (id) =>
+          `<svg data-layer-id="${id}" data-layer-clone="1" data-layer-added="paint-fill" data-layer-overlay="1" viewBox="0 0 240 120" preserveAspectRatio="none"><path d="M24,56 C12,28 42,10 92,16 C140,22 176,6 216,20 C242,32 238,68 214,92 C186,118 138,108 92,116 C48,122 14,96 24,56 Z"/></svg>`,
+        values: {
+          base: color,
+          fill: color,
+          transparent: true,
+          layer: -1,
+          blendMode: 'multiply',
+          opacity: 75,
+        },
+      },
+      swash: {
+        label: 'Calligraphy swash',
+        tag: 'svg',
+        w: 260,
+        h: 40,
+        html: (id) =>
+          `<svg data-layer-id="${id}" data-layer-clone="1" data-layer-added="paint-stroke" data-layer-overlay="1" viewBox="0 0 260 40" preserveAspectRatio="none"><path d="M10,24 C64,6 148,8 218,18 C238,21 250,16 254,10 M22,28 C96,18 184,16 248,22" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        values: {
+          base: color,
+          stroke: color,
+          strokeWidth: 4,
+          transparent: true,
+          layer: 5,
+        },
+      },
+      glowblob: {
+        label: 'Glow aura',
+        tag: 'svg',
+        w: 200,
+        h: 200,
+        html: (id) =>
+          `<svg data-layer-id="${id}" data-layer-clone="1" data-layer-added="paint-fill" data-layer-overlay="1" viewBox="0 0 200 200" preserveAspectRatio="none"><circle cx="100" cy="100" r="80"/></svg>`,
+        values: {
+          base: color,
+          fill: color,
+          transparent: true,
+          layer: -1,
+          blendMode: 'screen',
+          opacity: 60,
+          filterBlur: 20,
+        },
       },
       highlight: {
         label: 'Brush wave',
@@ -1687,45 +1787,25 @@ export function useElementTheme(
       const row = rowFor(node);
       editMany([[row, { [key]: !row.values[key] }]]);
     },
-    stepLayer: (delta) => {
-      if (delta < 0 && selectedRows.length === 1) {
-        const row = selectedRows[0];
-        const current = layerValue(row, 'layer') || 0;
-        if (current <= 0) {
-          const node = document.querySelector(row.selector);
-          const siblings = node
-            ? orderedChildren(node.parentElement).filter((n) => n !== node)
-            : [];
-          if (siblings.length) {
-            const edits = [
-              ...siblings.map((n) => [
-                rowFor(n),
-                {
-                  layer: Math.min(
-                    10000,
-                    Math.max(1, (parseInt(getComputedStyle(n).zIndex) || 0) + 1)
-                  ),
-                },
-              ]),
-              [row, { layer: 0 }],
-            ];
-            editMany(edits);
-            return;
-          }
-        }
-      }
+    stepLayer: (delta, targets) => {
+      const rows = targets
+        ? targets.map((n) => rowFor(n)).filter((r) => !locked(document.querySelector(r.selector)))
+        : selectedRows.filter((r) => !locked(document.querySelector(r.selector)));
+      if (!rows.length) return;
       editMany(
-        selectedRows.map((row) => [
+        rows.map((row) => [
           row,
           {
             layer: Math.max(
-              0,
+              -10000,
               Math.min(10000, (layerValue(row, 'layer') || 0) + delta)
             ),
           },
         ])
       );
     },
+    bringToFront,
+    sendToBack,
     centerInParent: () => {
       const changes = [];
       for (const { row, node } of selectionRoots(selectedRows)) {
@@ -1880,6 +1960,9 @@ export function useElementTheme(
     },
     reset: () => {
       remember();
+      try {
+        localStorage.removeItem(storageKey);
+      } catch {}
       latest.current = { ...latest.current, entries: [] };
       setEntries([]);
       replaceSelection([]);
@@ -1891,6 +1974,13 @@ export function useElementTheme(
       remember();
       const clean = Array.isArray(nextEntries) ? nextEntries : [];
       latest.current = { palette: nextPalette, entries: clean };
+      if (!clean.length) {
+        try {
+          localStorage.removeItem(storageKey);
+        } catch {}
+      } else {
+        save(clean);
+      }
       setPalette(nextPalette);
       setEntries(clean);
       replaceSelection([]);
